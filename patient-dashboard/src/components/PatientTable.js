@@ -2,6 +2,7 @@ import patient from "../model/Patient";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import {useState} from "react";
 import Patient from "../model/Patient";
+import {toast} from "react-toastify";
 
 const PatientTable = ({ patients, onEdit, onDelete, onUpdate }) => {
     const [ editId, setEditId ] = useState(null);
@@ -20,8 +21,7 @@ const PatientTable = ({ patients, onEdit, onDelete, onUpdate }) => {
         setErrors({});
     }
 
-    const handleSaveEdit = async (patient) => {
-
+    const handleSaveEdit = async () => {
         const validation = editForm.validate(patient);
         setErrors(validation.errors);
 
@@ -39,7 +39,7 @@ const PatientTable = ({ patients, onEdit, onDelete, onUpdate }) => {
     }
 
     /**
-     *
+     *Ditect Input Changes
      * */
     const handleInputChange = (field, value) => {
         setEditForm(prev => {

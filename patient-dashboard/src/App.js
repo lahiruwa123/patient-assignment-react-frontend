@@ -1,6 +1,8 @@
 import logo from './logo.svg';
 import React, { useState, useEffect } from 'react';
+import { ToastContainer, toast } from 'react-toastify';
 import './App.css';
+import 'react-toastify/dist/ReactToastify.css'; //
 import patientService from "./services/patientService";
 import PatientTable from "./components/PatientTable";
 import PatientForm from "./components/PatientForm";
@@ -12,11 +14,59 @@ function App() {
     const [showForm, setShowForm] = useState(false);
 
     // Load patients on component mount
-    useEffect(() => {
-        loadPatients();
-    }, []);
+    useEffect(() => { loadPatients(); }, []);
+    const notify = () => toast.success('Patient was successfully created!');
 
+    /**
+     * Patient Create Handler
+     * */
+    const handleCreatePatient = async (patientData) => {
+        try {
+            await patientService.createPatient(patientData);
+            await loadPatients();
+            setShowForm(false);
+        } catch (err) {
+            setError('Failed to create patient.');
+            console.error('Error creating patient:', err);
+        }
+    };
 
+    /**
+     * Patient Update Handler
+     * */
+    const handleUpdatePatient = async (id, patientData) => {
+        try {
+            await patientService.updatePatient(patientData);
+            toast.info('Patient was successfully updated!');
+            await loadPatients();
+
+        } catch (err) {
+            setError(err);
+            toast.error('Error updating patient.');
+            console.error('Error updating patient:', err);
+            throw err;
+        }
+    };
+
+    /**
+     * Patient Delete Handler
+     * */
+    const handleDeletePatient = async (id) => {
+        try {
+            await patientService.deletePatient(id);
+            toast.info('Patient was successfully deleted!');
+            await loadPatients();
+        } catch (err) {
+            // setError(err);
+            toast.error('Failed to delete patient.');
+            console.error('Error deleting patient:', err);
+            throw err;
+        }
+    };
+
+    /**
+     * Patient Load Handler
+     * */
     const loadPatients = async () => {
         try {
             setLoading(true);
@@ -32,19 +82,9 @@ function App() {
         }
     };
 
-    const handleCreatePatient = async (patientData) => {
-        try {
-            await patientService.createPatient(patientData);
-            await loadPatients(); // Reload the list
-            setShowForm(false);
-        } catch (err) {
-            setError('Failed to create patient.');
-            console.error('Error creating patient:', err);
-        }
-    };
-
     return (
         <div className="container-fluid py-4">
+            <ToastContainer />
             <div className="row">
                 <div className="col-12">
                     <div className="d-flex justify-content-between align-items-center mb-4">
@@ -94,8 +134,8 @@ function App() {
                             ) : (
                                 <PatientTable
                                     patients={patients}
-                                    // onUpdate={handleUpdatePatient}
-                                    // onDelete={handleDeletePatient}
+                                    onUpdate={handleUpdatePatient}
+                                    onDelete={handleDeletePatient}
                                 />
                             )}
                         </div>
@@ -104,25 +144,6 @@ function App() {
             </div>
         </div>
     );
-
-  // return (
-  //   <div className="App">
-  //     <header className="App-header">
-  //       <img src={logo} className="App-logo" alt="logo" />
-  //       <p>
-  //         Edit <code>src/App.js</code> and save to reload.
-  //       </p>
-  //       <a
-  //         className="App-link"
-  //         href="https://reactjs.org"
-  //         target="_blank"
-  //         rel="noopener noreferrer"
-  //       >
-  //         Learn React
-  //       </a>
-  //     </header>
-  //   </div>
-  // );
 }
 
 export default App;
